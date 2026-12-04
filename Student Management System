@@ -1,0 +1,177 @@
+
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <string>
+using namespace std;
+
+struct Student {
+    int roll;
+    string name;
+    int age;
+    float marks;
+};
+
+vector<Student> students;
+
+// Load student records from file
+void loadData() {
+    ifstream file("students.txt");
+    Student s;
+
+    while (file >> s.roll >> s.name >> s.age >> s.marks) {
+        students.push_back(s);
+    }
+
+    file.close();
+}
+
+// Save student records to file
+void saveData() {
+    ofstream file("students.txt");
+
+    for (Student s : students) {
+        file << s.roll << " "
+             << s.name << " "
+             << s.age << " "
+             << s.marks << endl;
+    }
+
+    file.close();
+}
+
+// Add student
+void addStudent() {
+    Student s;
+
+    cout << "Enter Roll Number: ";
+    cin >> s.roll;
+
+    for (Student x : students) {
+        if (x.roll == s.roll) {
+            cout << "Roll number already exists!\n";
+            return;
+        }
+    }
+
+    cout << "Enter Name (no spaces): ";
+    cin >> s.name;
+
+    cout << "Enter Age: ";
+    cin >> s.age;
+
+    cout << "Enter Marks: ";
+    cin >> s.marks;
+
+    students.push_back(s);
+    saveData();
+
+    cout << "Student added successfully!\n";
+}
+
+// Display students
+void displayStudents() {
+    if (students.empty()) {
+        cout << "No student records found.\n";
+        return;
+    }
+
+    for (Student s : students) {
+        cout << "\nRoll Number: " << s.roll;
+        cout << "\nName: " << s.name;
+        cout << "\nAge: " << s.age;
+        cout << "\nMarks: " << s.marks << "\n";
+    }
+}
+
+// Update student
+void updateStudent() {
+    int roll;
+    cout << "Enter Roll Number to update: ";
+    cin >> roll;
+
+    for (Student &s : students) {
+        if (s.roll == roll) {
+            cout << "Enter New Name: ";
+            cin >> s.name;
+
+            cout << "Enter New Age: ";
+            cin >> s.age;
+
+            cout << "Enter New Marks: ";
+            cin >> s.marks;
+
+            saveData();
+            cout << "Student updated successfully!\n";
+            return;
+        }
+    }
+
+    cout << "Student not found!\n";
+}
+
+// Delete student
+void deleteStudent() {
+    int roll;
+    cout << "Enter Roll Number to delete: ";
+    cin >> roll;
+
+    for (int i = 0; i < students.size(); i++) {
+        if (students[i].roll == roll) {
+            students.erase(students.begin() + i);
+            saveData();
+
+            cout << "Student deleted successfully!\n";
+            return;
+        }
+    }
+
+    cout << "Student not found!\n";
+}
+
+// Main function
+int main() {
+    loadData();
+
+    int choice;
+
+    do {
+        cout << "\n===== STUDENT MANAGEMENT SYSTEM =====\n";
+        cout << "1. Add Student\n";
+        cout << "2. Display Students\n";
+        cout << "3. Update Student\n";
+        cout << "4. Delete Student\n";
+        cout << "5. Exit\n";
+
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                addStudent();
+                break;
+
+            case 2:
+                displayStudents();
+                break;
+
+            case 3:
+                updateStudent();
+                break;
+
+            case 4:
+                deleteStudent();
+                break;
+
+            case 5:
+                cout << "Thank you for using the system!\n";
+                break;
+
+            default:
+                cout << "Invalid choice! Try again.\n";
+        }
+
+    } while (choice != 5);
+
+    return 0;
+}
