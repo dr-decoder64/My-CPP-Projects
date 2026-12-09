@@ -1,0 +1,189 @@
+
+#include <iostream>
+#include <fstream>
+#include <string>
+using namespace std;
+
+class Bank {
+private:
+    int accountNo;
+    string name;
+    double balance;
+
+public:
+    void createAccount() {
+        cout << "\nEnter Account Number: ";
+        cin >> accountNo;
+
+        cout << "Enter Customer Name: ";
+        cin.ignore();
+        getline(cin, name);
+
+        cout << "Enter Initial Balance: ";
+        cin >> balance;
+
+        saveData();
+        cout << "\nAccount Created Successfully!\n";
+    }
+
+    void saveData() {
+        ofstream file("bank.txt", ios::app);
+
+        if (file.is_open()) {
+            file << accountNo << endl;
+            file << name << endl;
+            file << balance << endl;
+            file.close();
+        }
+    }
+
+    void deposit() {
+        double amount;
+
+        cout << "\nEnter Deposit Amount: ";
+        cin >> amount;
+
+        if (amount > 0) {
+            balance += amount;
+            cout << "Amount Deposited Successfully!\n";
+            updateData();
+        } else {
+            cout << "Invalid Amount!\n";
+        }
+    }
+
+    void withdraw() {
+        double amount;
+
+        cout << "\nEnter Withdrawal Amount: ";
+        cin >> amount;
+
+        if (amount > 0 && amount <= balance) {
+            balance -= amount;
+            cout << "Withdrawal Successful!\n";
+            updateData();
+        } else {
+            cout << "Insufficient Balance or Invalid Amount!\n";
+        }
+    }
+
+    void checkBalance() {
+        cout << "\nAccount Number: " << accountNo;
+        cout << "\nCustomer Name: " << name;
+        cout << "\nAvailable Balance: " << balance << endl;
+    }
+
+    void updateData() {
+        ifstream inFile("bank.txt");
+        ofstream temp("temp.txt");
+
+        int acc;
+        string customer;
+        double bal;
+        bool found = false;
+
+        while (inFile >> acc) {
+            inFile.ignore();
+            getline(inFile, customer);
+            inFile >> bal;
+
+            if (acc == accountNo) {
+                bal = balance;
+                found = true;
+            }
+
+            temp << acc << endl;
+            temp << customer << endl;
+            temp << bal << endl;
+        }
+
+        inFile.close();
+        temp.close();
+
+        if (found) {
+            remove("bank.txt");
+            rename("temp.txt", "bank.txt");
+        }
+    }
+
+    bool login() {
+        ifstream file("bank.txt");
+
+        int acc;
+        string customer;
+        double bal;
+
+        cout << "\nEnter Account Number: ";
+        cin >> accountNo;
+
+        while (file >> acc) {
+            file.ignore();
+            getline(file, customer);
+            file >> bal;
+
+            if (acc == accountNo) {
+                name = customer;
+                balance = bal;
+                file.close();
+                return true;
+            }
+        }
+
+        file.close();
+        return false;
+    }
+};
+
+int main() {
+    Bank b;
+    int choice;
+
+    do {
+        cout << "\n===== BANK MANAGEMENT SYSTEM =====";
+        cout << "\n1. Create Account";
+        cout << "\n2. Deposit Money";
+        cout << "\n3. Withdraw Money";
+        cout << "\n4. Check Balance";
+        cout << "\n5. Exit";
+
+        cout << "\n\nEnter Your Choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                b.createAccount();
+                break;
+
+            case 2:
+                if (b.login())
+                    b.deposit();
+                else
+                    cout << "Account Not Found!\n";
+                break;
+
+            case 3:
+                if (b.login())
+                    b.withdraw();
+                else
+                    cout << "Account Not Found!\n";
+                break;
+
+            case 4:
+                if (b.login())
+                    b.checkBalance();
+                else
+                    cout << "Account Not Found!\n";
+                break;
+
+            case 5:
+                cout << "\nThank You for Using Our Bank!";
+                break;
+
+            default:
+                cout << "\nInvalid Choice!";
+        }
+
+    } while (choice != 5);
+
+    return 0;
+}
