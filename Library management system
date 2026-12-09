@@ -1,0 +1,191 @@
+
+#include <iostream>
+#include <fstream>
+#include <string>
+using namespace std;
+
+class Book {
+public:
+    int id;
+    string title, author;
+    bool issued;
+
+    void addBook() {
+        cout << "\nEnter Book ID: ";
+        cin >> id;
+
+        cin.ignore();
+        cout << "Enter Book Title: ";
+        getline(cin, title);
+
+        cout << "Enter Author Name: ";
+        getline(cin, author);
+
+        issued = false;
+
+        ofstream file("library.txt", ios::app);
+        file << id << endl;
+        file << title << endl;
+        file << author << endl;
+        file << issued << endl;
+        file.close();
+
+        cout << "\nBook Added Successfully!\n";
+    }
+
+    void displayBooks() {
+        ifstream file("library.txt");
+
+        if (!file) {
+            cout << "\nNo Books Available!\n";
+            return;
+        }
+
+        cout << "\n===== BOOK LIST =====\n";
+
+        while (file >> id) {
+            file.ignore();
+            getline(file, title);
+            getline(file, author);
+            file >> issued;
+
+            cout << "\nBook ID: " << id;
+            cout << "\nTitle: " << title;
+            cout << "\nAuthor: " << author;
+            cout << "\nStatus: "
+                 << (issued ? "Issued" : "Available");
+            cout << "\n----------------------\n";
+        }
+
+        file.close();
+    }
+
+    void searchBook() {
+        ifstream file("library.txt");
+        string search;
+        bool found = false;
+
+        cin.ignore();
+        cout << "\nEnter Title or Author to Search: ";
+        getline(cin, search);
+
+        while (file >> id) {
+            file.ignore();
+            getline(file, title);
+            getline(file, author);
+            file >> issued;
+
+            if (title.find(search) != string::npos ||
+                author.find(search) != string::npos) {
+
+                cout << "\nBook Found!";
+                cout << "\nBook ID: " << id;
+                cout << "\nTitle: " << title;
+                cout << "\nAuthor: " << author;
+                cout << "\nStatus: "
+                     << (issued ? "Issued" : "Available");
+                cout << endl;
+
+                found = true;
+            }
+        }
+
+        if (!found)
+            cout << "\nBook Not Found!\n";
+
+        file.close();
+    }
+
+    void updateStatus(int bookID, bool status) {
+        ifstream file("library.txt");
+        ofstream temp("temp.txt");
+
+        bool found = false;
+
+        while (file >> id) {
+            file.ignore();
+            getline(file, title);
+            getline(file, author);
+            file >> issued;
+
+            if (id == bookID) {
+                if (issued == status) {
+                    cout << "\nBook is already in the requested state!\n";
+                } else {
+                    issued = status;
+                    found = true;
+                }
+            }
+
+            temp << id << endl;
+            temp << title << endl;
+            temp << author << endl;
+            temp << issued << endl;
+        }
+
+        file.close();
+        temp.close();
+
+        remove("library.txt");
+        rename("temp.txt", "library.txt");
+
+        if (found)
+            cout << "\nOperation Successful!\n";
+        else
+            cout << "\nBook Not Found!\n";
+    }
+};
+
+int main() {
+    Book b;
+    int choice, id;
+
+    do {
+        cout << "\n===== LIBRARY MANAGEMENT SYSTEM =====";
+        cout << "\n1. Add Book";
+        cout << "\n2. Display Books";
+        cout << "\n3. Search Book";
+        cout << "\n4. Issue Book";
+        cout << "\n5. Return Book";
+        cout << "\n6. Exit";
+
+        cout << "\n\nEnter Your Choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                b.addBook();
+                break;
+
+            case 2:
+                b.displayBooks();
+                break;
+
+            case 3:
+                b.searchBook();
+                break;
+
+            case 4:
+                cout << "\nEnter Book ID to Issue: ";
+                cin >> id;
+                b.updateStatus(id, true);
+                break;
+
+            case 5:
+                cout << "\nEnter Book ID to Return: ";
+                cin >> id;
+                b.updateStatus(id, false);
+                break;
+
+            case 6:
+                cout << "\nThank You for Using Library System!";
+                break;
+
+            default:
+                cout << "\nInvalid Choice!";
+        }
+
+    } while (choice != 6);
+
+    return 0;
+}
